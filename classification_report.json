@@ -1,0 +1,101 @@
+[
+  {
+    "id": "CHG-001",
+    "canonical_category": "BREAKING",
+    "normalized_risk": "high",
+    "triggered_rules": [
+      "INCONSISTENT_RISK_LEVEL"
+    ],
+    "reason": "Response schema breaking",
+    "summary": "Remove deprecated field `phone_number` from user profile response"
+  },
+  {
+    "id": "CHG-002",
+    "canonical_category": "INTERNAL",
+    "normalized_risk": "low",
+    "triggered_rules": [],
+    "reason": "No visible API change",
+    "summary": "Add optional filter parameter `status` to list orders endpoint"
+  },
+  {
+    "id": "CHG-003",
+    "canonical_category": "BREAKING",
+    "normalized_risk": "high",
+    "triggered_rules": [
+      "HIGH_RISK_AUTH",
+      "INCONSISTENT_RISK_LEVEL",
+      "MISCLASSIFIED_FEATURE"
+    ],
+    "reason": "Authentication changed",
+    "summary": "Tighten authentication from optional API key to required OAuth token on payments API"
+  },
+  {
+    "id": "CHG-004",
+    "canonical_category": "IMPROVEMENT",
+    "normalized_risk": "medium",
+    "triggered_rules": [
+      "INCONSISTENT_RISK_LEVEL"
+    ],
+    "reason": "Non-breaking improvement",
+    "summary": "Add `request_id` field to error responses for better traceability"
+  },
+  {
+    "id": "CHG-005",
+    "canonical_category": "DEPRECATION",
+    "normalized_risk": "low",
+    "triggered_rules": [
+      "INCONSISTENT_RISK_LEVEL"
+    ],
+    "reason": "Endpoint deprecated",
+    "summary": "Deprecate v1 metrics endpoint in favor of v2"
+  },
+  {
+    "id": "CHG-006",
+    "canonical_category": "BREAKING",
+    "normalized_risk": "high",
+    "triggered_rules": [
+      "REMOVAL_NOT_IMPROVEMENT",
+      "INCONSISTENT_RISK_LEVEL"
+    ],
+    "reason": "Endpoint removed",
+    "summary": "Remove legacy export endpoint no longer used by any known clients"
+  },
+  {
+    "id": "CHG-007",
+    "canonical_category": "BREAKING",
+    "normalized_risk": "high",
+    "triggered_rules": [
+      "INCONSISTENT_RISK_LEVEL"
+    ],
+    "reason": "Response schema breaking",
+    "summary": "Change `total` field type from integer to string in billing summary"
+  },
+  {
+    "id": "CHG-008",
+    "canonical_category": "BREAKING",
+    "normalized_risk": "high",
+    "triggered_rules": [
+      "STATUS_CODE_BREAKING"
+    ],
+    "reason": "Success status codes changed",
+    "summary": "Add new success status code 202 for async job creation"
+  },
+  {
+    "id": "CHG-009",
+    "canonical_category": "INTERNAL",
+    "normalized_risk": "low",
+    "triggered_rules": [],
+    "reason": "No visible API change",
+    "summary": "Internal logging-only change for audit trail enrichment"
+  },
+  {
+    "id": "CHG-010",
+    "canonical_category": "FEATURE",
+    "normalized_risk": "low",
+    "triggered_rules": [
+      "INCONSISTENT_RISK_LEVEL"
+    ],
+    "reason": "New endpoint added",
+    "summary": "Partially specified change to test robustness against incomplete data"
+  }
+]
