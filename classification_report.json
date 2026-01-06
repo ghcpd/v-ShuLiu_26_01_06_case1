@@ -1,0 +1,165 @@
+[
+  {
+    "id": "CHG-001",
+    "summary": "Remove deprecated field `phone_number` from user profile response",
+    "category": "BREAKING",
+    "normalized_risk": "low",
+    "team_label": "improvement",
+    "team_risk": "low",
+    "rule_ids": [
+      "R001",
+      "R006"
+    ],
+    "policy_violations": [
+      "RISK_INCONSISTENT_WITH_BREAKING"
+    ],
+    "misclassified": true,
+    "findings": [
+      "team_label 'improvement' does not match inferred category BREAKING",
+      "Breaking change reported as low risk"
+    ]
+  },
+  {
+    "id": "CHG-002",
+    "summary": "Add optional filter parameter `status` to list orders endpoint",
+    "category": "IMPROVEMENT",
+    "normalized_risk": "low",
+    "team_label": "feature",
+    "team_risk": "low",
+    "rule_ids": [],
+    "policy_violations": [],
+    "misclassified": true,
+    "findings": [
+      "team_label 'feature' does not match inferred category IMPROVEMENT"
+    ]
+  },
+  {
+    "id": "CHG-003",
+    "summary": "Tighten authentication from optional API key to required OAuth token on payments API",
+    "category": "BREAKING",
+    "normalized_risk": "medium",
+    "team_label": "feature",
+    "team_risk": "medium",
+    "rule_ids": [
+      "R003",
+      "R004"
+    ],
+    "policy_violations": [
+      "AUTH_REQUIREMENT_TIGHTENED",
+      "BREAKING_WITHOUT_MIGRATION_OR_DEPRECATION"
+    ],
+    "misclassified": true,
+    "findings": [
+      "team_label 'feature' does not match inferred category BREAKING"
+    ]
+  },
+  {
+    "id": "CHG-004",
+    "summary": "Add `request_id` field to error responses for better traceability",
+    "category": "IMPROVEMENT",
+    "normalized_risk": "medium",
+    "team_label": "improvement",
+    "team_risk": "low",
+    "rule_ids": [],
+    "policy_violations": [],
+    "misclassified": false,
+    "findings": []
+  },
+  {
+    "id": "CHG-005",
+    "summary": "Deprecate v1 metrics endpoint in favor of v2",
+    "category": "DEPRECATION",
+    "normalized_risk": "medium",
+    "team_label": "deprecation",
+    "team_risk": "medium",
+    "rule_ids": [],
+    "policy_violations": [],
+    "misclassified": false,
+    "findings": []
+  },
+  {
+    "id": "CHG-006",
+    "summary": "Remove legacy export endpoint no longer used by any known clients",
+    "category": "BREAKING",
+    "normalized_risk": "low",
+    "team_label": "internal",
+    "team_risk": "low",
+    "rule_ids": [
+      "R001"
+    ],
+    "policy_violations": [
+      "BREAKING_WITHOUT_MIGRATION_OR_DEPRECATION",
+      "ENDPOINT_REMOVAL_WITHOUT_DEPRECATION",
+      "RISK_INCONSISTENT_WITH_BREAKING"
+    ],
+    "misclassified": true,
+    "findings": [
+      "team_label 'internal' does not match inferred category BREAKING",
+      "Breaking change reported as low risk"
+    ]
+  },
+  {
+    "id": "CHG-007",
+    "summary": "Change `total` field type from integer to string in billing summary",
+    "category": "BREAKING",
+    "normalized_risk": "low",
+    "team_label": "improvement",
+    "team_risk": "low",
+    "rule_ids": [
+      "R002"
+    ],
+    "policy_violations": [
+      "BREAKING_WITHOUT_MIGRATION_OR_DEPRECATION",
+      "RESPONSE_TYPE_CHANGED",
+      "RISK_INCONSISTENT_WITH_BREAKING"
+    ],
+    "misclassified": true,
+    "findings": [
+      "team_label 'improvement' does not match inferred category BREAKING",
+      "Breaking change reported as low risk"
+    ]
+  },
+  {
+    "id": "CHG-008",
+    "summary": "Add new success status code 202 for async job creation",
+    "category": "FEATURE",
+    "normalized_risk": "high",
+    "team_label": "breaking",
+    "team_risk": "high",
+    "rule_ids": [
+      "R004",
+      "R005"
+    ],
+    "policy_violations": [],
+    "misclassified": true,
+    "findings": [
+      "team_label 'breaking' does not match inferred category FEATURE"
+    ]
+  },
+  {
+    "id": "CHG-009",
+    "summary": "Internal logging-only change for audit trail enrichment",
+    "category": "IMPROVEMENT",
+    "normalized_risk": "low",
+    "team_label": "internal",
+    "team_risk": "low",
+    "rule_ids": [],
+    "policy_violations": [],
+    "misclassified": true,
+    "findings": [
+      "team_label 'internal' does not match inferred category IMPROVEMENT"
+    ]
+  },
+  {
+    "id": "CHG-010",
+    "summary": "Partially specified change to test robustness against incomplete data",
+    "category": "FEATURE",
+    "normalized_risk": "medium",
+    "team_label": "feature",
+    "team_risk": "medium",
+    "rule_ids": [],
+    "policy_violations": [],
+    "misclassified": false,
+    "findings": []
+  }
+]
