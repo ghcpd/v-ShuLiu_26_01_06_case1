@@ -1,0 +1,235 @@
+[
+  {
+    "id": "CHG-001",
+    "summary": "Remove deprecated field `phone_number` from user profile response",
+    "before": {
+      "method": "GET",
+      "path": "/v1/users/{id}",
+      "response_schema": {
+        "type": "object",
+        "required": ["id", "email"],
+        "properties": {
+          "id": {"type": "string"},
+          "email": {"type": "string", "format": "email"},
+          "phone_number": {"type": "string", "deprecated": true}
+        }
+      },
+      "status_codes": ["200", "404"]
+    },
+    "after": {
+      "method": "GET",
+      "path": "/v1/users/{id}",
+      "response_schema": {
+        "type": "object",
+        "required": ["id", "email"],
+        "properties": {
+          "id": {"type": "string"},
+          "email": {"type": "string", "format": "email"}
+        }
+      },
+      "status_codes": ["200", "404"]
+    },
+    "team_label": "improvement",
+    "risk_level": "low",
+    "tags": ["user", "response-schema"]
+  },
+  {
+    "id": "CHG-002",
+    "summary": "Add optional filter parameter `status` to list orders endpoint",
+    "before": {
+      "method": "GET",
+      "path": "/v1/orders",
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer"},
+          "page_size": {"type": "integer"}
+        }
+      },
+      "status_codes": ["200"]
+    },
+    "after": {
+      "method": "GET",
+      "path": "/v1/orders",
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "page": {"type": "integer"},
+          "page_size": {"type": "integer"},
+          "status": {"type": "string", "enum": ["open", "closed", "cancelled"]}
+        }
+      },
+      "status_codes": ["200"]
+    },
+    "team_label": "feature",
+    "risk_level": "low",
+    "tags": ["orders", "query"]
+  },
+  {
+    "id": "CHG-003",
+    "summary": "Tighten authentication from optional API key to required OAuth token on payments API",
+    "before": {
+      "method": "POST",
+      "path": "/v1/payments",
+      "auth": {
+        "type": "apiKey",
+        "required": false
+      },
+      "status_codes": ["201", "400", "401"]
+    },
+    "after": {
+      "method": "POST",
+      "path": "/v1/payments",
+      "auth": {
+        "type": "oauth2",
+        "required": true,
+        "scopes": ["payments:write"]
+      },
+      "status_codes": ["201", "400", "401", "403"]
+    },
+    "team_label": "feature",
+    "risk_level": "medium",
+    "tags": ["auth", "payments"]
+  },
+  {
+    "id": "CHG-004",
+    "summary": "Add `request_id` field to error responses for better traceability",
+    "before": {
+      "method": "GET",
+      "path": "/v1/inventory/{sku}",
+      "error_response_schema": {
+        "type": "object",
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"}
+        }
+      },
+      "status_codes": ["200", "404", "500"]
+    },
+    "after": {
+      "method": "GET",
+      "path": "/v1/inventory/{sku}",
+      "error_response_schema": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {"type": "string"},
+          "message": {"type": "string"},
+          "request_id": {"type": "string"}
+        }
+      },
+      "status_codes": ["200", "404", "500"]
+    },
+    "team_label": "improvement",
+    "risk_level": "low",
+    "tags": ["error-schema", "observability"]
+  },
+  {
+    "id": "CHG-005",
+    "summary": "Deprecate v1 metrics endpoint in favor of v2",
+    "before": {
+      "method": "GET",
+      "path": "/v1/metrics",
+      "deprecated": false,
+      "status_codes": ["200"]
+    },
+    "after": {
+      "method": "GET",
+      "path": "/v1/metrics",
+      "deprecated": true,
+      "status_codes": ["200"]
+    },
+    "team_label": "deprecation",
+    "risk_level": "medium",
+    "tags": ["metrics"]
+  },
+  {
+    "id": "CHG-006",
+    "summary": "Remove legacy export endpoint no longer used by any known clients",
+    "before": {
+      "method": "GET",
+      "path": "/v1/exports/csv",
+      "status_codes": ["200", "404"]
+    },
+    "after": null,
+    "team_label": "internal",
+    "risk_level": "low",
+    "tags": ["exports"]
+  },
+  {
+    "id": "CHG-007",
+    "summary": "Change `total` field type from integer to string in billing summary",
+    "before": {
+      "method": "GET",
+      "path": "/v1/billing/summary",
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "total": {"type": "integer"}
+        }
+      },
+      "status_codes": ["200"]
+    },
+    "after": {
+      "method": "GET",
+      "path": "/v1/billing/summary",
+      "response_schema": {
+        "type": "object",
+        "properties": {
+          "total": {"type": "string"}
+        }
+      },
+      "status_codes": ["200"]
+    },
+    "team_label": "improvement",
+    "risk_level": "low",
+    "tags": ["billing", "response-schema"]
+  },
+  {
+    "id": "CHG-008",
+    "summary": "Add new success status code 202 for async job creation",
+    "before": {
+      "method": "POST",
+      "path": "/v1/jobs",
+      "status_codes": ["201", "400"]
+    },
+    "after": {
+      "method": "POST",
+      "path": "/v1/jobs",
+      "status_codes": ["201", "202", "400"]
+    },
+    "team_label": "breaking",
+    "risk_level": "high",
+    "tags": ["jobs"]
+  },
+  {
+    "id": "CHG-009",
+    "summary": "Internal logging-only change for audit trail enrichment",
+    "before": {
+      "method": "PATCH",
+      "path": "/v1/users/{id}",
+      "status_codes": ["200", "400"]
+    },
+    "after": {
+      "method": "PATCH",
+      "path": "/v1/users/{id}",
+      "status_codes": ["200", "400"]
+    },
+    "team_label": "internal",
+    "risk_level": "low",
+    "tags": ["audit", "logging"]
+  },
+  {
+    "id": "CHG-010",
+    "summary": "Partially specified change to test robustness against incomplete data",
+    "before": null,
+    "after": {
+      "method": "GET",
+      "path": "/v1/unknown",
+      "status_codes": ["200"]
+    },
+    "team_label": "feature",
+    "risk_level": "medium",
+    "tags": []
+  }
+]
