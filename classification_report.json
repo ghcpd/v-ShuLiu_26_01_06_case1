@@ -1,0 +1,206 @@
+[
+  {
+    "id": "CHG-001",
+    "summary": "Remove deprecated field `phone_number` from user profile response",
+    "team_label": "improvement",
+    "team_risk": "low",
+    "tags": [
+      "user",
+      "response-schema"
+    ],
+    "category": "BREAKING",
+    "normalized_risk": "LOW",
+    "rules_triggered": [
+      "policy.field_removed",
+      "info.deprecation_flagged"
+    ],
+    "reasons": [
+      "removed deprecated field 'phone_number' in response_schema"
+    ],
+    "policy_violations": []
+  },
+  {
+    "id": "CHG-002",
+    "summary": "Add optional filter parameter `status` to list orders endpoint",
+    "team_label": "feature",
+    "team_risk": "low",
+    "tags": [
+      "orders",
+      "query"
+    ],
+    "category": "FEATURE",
+    "normalized_risk": "LOW",
+    "rules_triggered": [
+      "info.added_optional_field"
+    ],
+    "reasons": [
+      "added optional field 'status' in request_schema"
+    ],
+    "policy_violations": []
+  },
+  {
+    "id": "CHG-003",
+    "summary": "Tighten authentication from optional API key to required OAuth token on payments API",
+    "team_label": "feature",
+    "team_risk": "medium",
+    "tags": [
+      "auth",
+      "payments"
+    ],
+    "category": "BREAKING",
+    "normalized_risk": "HIGH",
+    "rules_triggered": [
+      "policy.auth_tightened"
+    ],
+    "reasons": [
+      "authentication tightened or changed in an incompatible way",
+      "team labeled as 'feature' but change is classified BREAKING"
+    ],
+    "policy_violations": [
+      {
+        "rule": "policy.breaking_missing_deprecation",
+        "explanation": "Breaking change without an attached deprecation/migration window"
+      },
+      {
+        "rule": "misclassification.feature_is_breaking",
+        "explanation": "Team labeled as feature, rules infer breaking behavior"
+      }
+    ]
+  },
+  {
+    "id": "CHG-004",
+    "summary": "Add `request_id` field to error responses for better traceability",
+    "team_label": "improvement",
+    "team_risk": "low",
+    "tags": [
+      "error-schema",
+      "observability"
+    ],
+    "category": "BREAKING",
+    "normalized_risk": "LOW",
+    "rules_triggered": [
+      "info.added_optional_field",
+      "policy.type_changed"
+    ],
+    "reasons": [
+      "added optional field 'request_id' in error_response_schema",
+      "field 'error' became required in error_response_schema"
+    ],
+    "policy_violations": [
+      {
+        "rule": "policy.breaking_missing_deprecation",
+        "explanation": "Breaking change without an attached deprecation/migration window"
+      },
+      {
+        "rule": "info.high_risk_tag",
+        "explanation": "Change uses sensitive tags (auth/error-schema) but was reported as low risk"
+      }
+    ]
+  },
+  {
+    "id": "CHG-005",
+    "summary": "Deprecate v1 metrics endpoint in favor of v2",
+    "team_label": "deprecation",
+    "team_risk": "medium",
+    "tags": [
+      "metrics"
+    ],
+    "category": "DEPRECATION",
+    "normalized_risk": "MEDIUM",
+    "rules_triggered": [],
+    "reasons": [],
+    "policy_violations": []
+  },
+  {
+    "id": "CHG-006",
+    "summary": "Remove legacy export endpoint no longer used by any known clients",
+    "team_label": "internal",
+    "team_risk": "low",
+    "tags": [
+      "exports"
+    ],
+    "category": "BREAKING",
+    "normalized_risk": "HIGH",
+    "rules_triggered": [
+      "policy.endpoint_removed"
+    ],
+    "reasons": [],
+    "policy_violations": [
+      {
+        "rule": "policy.endpoint_removed",
+        "explanation": "Endpoint removal without prior deprecation or migration plan"
+      }
+    ]
+  },
+  {
+    "id": "CHG-007",
+    "summary": "Change `total` field type from integer to string in billing summary",
+    "team_label": "improvement",
+    "team_risk": "low",
+    "tags": [
+      "billing",
+      "response-schema"
+    ],
+    "category": "BREAKING",
+    "normalized_risk": "LOW",
+    "rules_triggered": [
+      "policy.type_changed"
+    ],
+    "reasons": [
+      "type changed for 'total' in response_schema: integer -> string"
+    ],
+    "policy_violations": [
+      {
+        "rule": "policy.breaking_missing_deprecation",
+        "explanation": "Breaking change without an attached deprecation/migration window"
+      }
+    ]
+  },
+  {
+    "id": "CHG-008",
+    "summary": "Add new success status code 202 for async job creation",
+    "team_label": "breaking",
+    "team_risk": "high",
+    "tags": [
+      "jobs"
+    ],
+    "category": "FEATURE",
+    "normalized_risk": "HIGH",
+    "rules_triggered": [
+      "info.added_status_code"
+    ],
+    "reasons": [
+      "added success status code(s): 202"
+    ],
+    "policy_violations": []
+  },
+  {
+    "id": "CHG-009",
+    "summary": "Internal logging-only change for audit trail enrichment",
+    "team_label": "internal",
+    "team_risk": "low",
+    "tags": [
+      "audit",
+      "logging"
+    ],
+    "category": "INTERNAL",
+    "normalized_risk": "LOW",
+    "rules_triggered": [],
+    "reasons": [],
+    "policy_violations": []
+  },
+  {
+    "id": "CHG-010",
+    "summary": "Partially specified change to test robustness against incomplete data",
+    "team_label": "feature",
+    "team_risk": "medium",
+    "tags": [],
+    "category": "FEATURE",
+    "normalized_risk": "MEDIUM",
+    "rules_triggered": [],
+    "reasons": [
+      "new endpoint added"
+    ],
+    "policy_violations": []
+  }
+]
