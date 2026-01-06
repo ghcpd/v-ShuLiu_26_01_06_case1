@@ -1,0 +1,278 @@
+User: You are a senior backend engineer and API governance specialist.
+Your task is to analyze, classify, and validate API changes for a multi-team backend platform.
+
+Your work will:
+- categorize API changes into standardized change types (for release notes, risk review, and automated checks), and
+- surface misclassified or risky changes.
+
+Execution environment
+- Local Python project in this workspace.
+- You may create, modify, and delete files.
+- No running backend service; everything happens via files and code.
+
+Scenario and data source
+- Multiple teams evolve a shared HTTP+JSON API.
+- Each team submits an "API change description".
+- All descriptions live in a single JSON file `api_changes.json` in the project root.
+- This file is the **only** source of truth for:
+  - what changed,
+  - how teams classify their changes,
+  - and minimal governance metadata.
+
+Do not assume any other pre-existing code or configuration beyond what you create.
+
+Data model
+Each entry in `api_changes.json` contains at least:
+- `id` (string): stable unique identifier.
+- `summary` (string): short human description.
+- `before` (object or null): schematic of the old contract (null for new endpoints).
+- `after` (object or null): schematic of the new contract (null for removed endpoints).
+- `team_label` (string): team-provided category (e.g. "feature", "improvement", "breaking").
+- `risk_level` (string): team-reported risk (e.g. "low", "medium", "high").
+- `tags` (array of string): metadata such as "auth", "pagination", "error-schema".
+
+`before` and `after` are deliberately lightweight (they are **not** full OpenAPI documents).
+Treat them as structured hints (e.g. `method`, `path`, `request_schema`, `response_schema`, `status_codes`) for deciding whether a change is additive, behavioral, or contract-breaking.
+
+Goal
+Implement a small, self-contained "API change classification toolkit" that:
+- parses `api_changes.json`,
+- applies centralized classification and validation rules,
+- produces a machine-readable canonical category for each change,
+- flags inconsistencies between your classification and `team_label` / `risk_level`, and
+- is covered by executable tests suitable for CI.
+
+This is **not** a natural-language classification task.
+Operate purely on the structured contents of `api_changes.json` and on `before` vs `after` diffs.
+
+Classification scheme
+You may design your own internal scheme, but it must at least support:
+- `BREAKING` — changes that can break existing clients without coordination (for example: removing endpoints/fields, narrowing types, changing auth, tightening required fields, incompatible status code changes).
+- `FEATURE` — additive, non-breaking changes introducing new capabilities (for example: new optional fields, new endpoints, new filters).
+- `IMPROVEMENT` — non-breaking changes improving usability, performance, or observability (for example: better error messages, relaxed limits with the same schema, extra non-required metadata fields).
+- `DEPRECATION` — marking existing behavior or endpoints as deprecated while keeping them functional.
+- `INTERNAL` — internal or non-user-visible changes that should not appear in public changelogs.
+
+You may add subcategories, rule codes, or reasons if they remain machine-readable.
+
+Governance rules
+Your toolkit must enforce at least these rules:
+- Every `BREAKING` change must either:
+  - be explicitly marked in your output with a deprecation or migration period, or
+  - be flagged as a policy violation.
+- Any change that **removes** an endpoint or field must not be classified as `IMPROVEMENT` or `INTERNAL`.
+- Any change that **widens** a response schema in a backward-compatible way (for example new optional fields or a new 2xx status code that is a superset of previous behavior) should not be classified as `BREAKING`.
+- If a team labels a change as `feature` but your rules infer clearly breaking behavior, your toolkit must mark this as a misclassification and explain why.
+- Changes tagged with `auth` or `error-schema` should by default be treated as higher risk than purely cosmetic changes, even if HTTP method and path stay the same.
+ - You should treat category and `risk_level` as a coherent pair: for example, clearly breaking, security-sensitive, or validation-tightening changes should normally not be reported as "low" risk; your toolkit is expected to surface such inconsistencies and explain them.
+ - You should pay particular attention to changes in success status codes and semantic behaviors (for example transitions between 2xx and non-2xx families), and reason about when they imply a contract change versus an additive behavior.
+ - For changes that affect pagination, you should consider both additive options and disruptive shifts in pagination semantics (such as parameter removal or switching models) and classify them in a way that reflects their real impact on existing clients.
+ - For request and response schemas, you should distinguish between additive, backward-compatible extensions (such as new optional fields) and stricter requirements (such as new required fields or narrower enums), and let this drive your classification and governance decisions.
+ - Your report format should be rich enough to attach machine-readable rule identifiers or reasons to important governance decisions, so that reviewers can later understand why a given change was classified or flagged in a particular way.
+
+Encode these rules in code, not only in documentation.
+Your system should run repeatedly as `api_changes.json` evolves.
+
+Deliverables
+Produce a small but coherent codebase that includes:
+- A Python module or package implementing core classification logic and policy checks based on `api_changes.json`.
+- A command-line entrypoint (for example a `run_classification` script or a `python -m ...` entry) that:
+  - reads `api_changes.json`,
+  - runs your rules,
+  - writes a machine-readable report (for example `classification_report.json`), and
+  - prints a concise human-readable summary to stdout.
+- An automated test suite (for example using `pytest`) that covers at least:
+  - correct categorization for several representative `api_changes.json` scenarios (including clearly breaking and clearly additive changes),
+  - detection of at least one misclassified `team_label`,
+  - enforcement of at least one governance rule about deprecation or endpoint removal, and
+  - behavior when `api_changes.json` contains unexpected or incomplete data.
+- Minimal documentation describing how to run the classification and interpret the results.
+- The machine-readable report should, for each change, include at minimum: the canonical category, a normalized risk level, any triggered governance rule identifiers, and brief reasons for misclassifications or policy violations.
+
+You may structure the project as a single file or a small package.
+Optimize for clarity, maintainability, and extensibility of the rules.
+
+Constraints
+- Do not call external services or rely on network I/O.
+- Do not assume a particular CI system.
+- You may define helper data structures, enums, or configuration files.
+- Avoid overfitting to one specific `api_changes.json`; design for realistic evolution.
+- You are not required to implement a full OpenAPI diff, but you should still reason meaningfully over `before` and `after`.
+
+Evaluation
+You will be evaluated on:
+- how well your categories and rules match realistic API evolution,
+- how clearly you translate structured change data into governance decisions,
+- the presence and quality of automated tests, and
+- the overall clarity and usability of your tooling and documentation.
+
+Do not describe the solution only in prose.
+Write concrete, executable code and tests in this repository that another engineer can run and extend.
+
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_changes.json#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_changes.json)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_classifier.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/requirements.txt)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/test_api_classifier.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/run_classification.py)
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/README.md)
+
+Configuring a Python Environment
+Completed with input: {
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0106-1\\grok-fast\\v-ShuLiu_26_01_06_case1"
+}
+
+Creating a Virtual Environment
+Completed with input: {
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0106-1\\grok-fast\\v-ShuLiu_26_01_06_case1"
+}
+
+Installing pytest in Python 3.14.2 (.venv)
+Completed with input: {
+  "packageList": [
+    "pytest"
+  ],
+  "resourcePath": "c:\\Users\\v-shuliu1\\test\\0106-1\\grok-fast\\v-ShuLiu_26_01_06_case1"
+}
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -m pytest test_api_classifier.py -v
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_classifier.py#260-260), lines 260 to 272
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -c "import api_classifier"
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_classifier.py#265-265), lines 265 to 272
+
+Searched for text `def main` (`**/def main`), no results
+
+Searched for text `def main` (`**/api_classifier.py`), 1 result
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_classifier.py#240-240), lines 240 to 272
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -m py_compile api_classifier.py
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_classifier.py#270-270), lines 270 to 272
+
+Using "Replace String in File"
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -c "import api_classifier"
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_classifier.py#265-265), lines 265 to 272
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -c "with open('api_classifier.py', 'rb') as f: print(repr(f.read()[-100:]))"
+
+Ran terminal command: python -c "with open('api_classifier.py', 'rb') as f: print(repr(f.read()[-200:]))"
+
+Continue to iterate?
+[object Object]
+
+Made changes.
+
+User: @agent Continue: "Continue to iterate?"
+
+GitHub Copilot: Ran terminal command: del api_classifier.py
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/api_classifier.py)
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -c "import api_classifier"
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -m pytest test_api_classifier.py -v
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -m pytest test_api_classifier.py::test_classify_improvement -v
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -m pytest test_api_classifier.py
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe run_classification.py api_changes.json
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/run_classification.py)
+
+Using "Replace String in File"
+
+Ran terminal command: del run_classification.py
+
+Created [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/run_classification.py)
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe run_classification.py api_changes.json
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/classification_report.json#1-1), lines 1 to 50
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/classification_report.json#50-50), lines 50 to 101
+
+Ran terminal command: C:/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1/.venv/Scripts/python.exe -m pytest test_api_classifier.py
+
+Read [](file:///c%3A/Users/v-shuliu1/test/0106-1/grok-fast/v-ShuLiu_26_01_06_case1)
+
+## Summary
+
+I have successfully implemented a comprehensive **API Change Classification Toolkit** that meets all the requirements specified in the prompt. Here's what was delivered:
+
+### Core Components
+
+1. **api_classifier.py** - Main module containing:
+   - Classification logic for API changes into 5 categories (BREAKING, FEATURE, IMPROVEMENT, DEPRECATION, INTERNAL)
+   - Governance rule enforcement (10+ rules covering breaking changes, misclassifications, risk inconsistencies, etc.)
+   - Risk level normalization based on category and tags
+   - Processing pipeline for batch analysis
+
+2. **run_classification.py** - CLI entrypoint that:
+   - Reads api_changes.json
+   - Runs classification and validation
+   - Outputs classification_report.json
+   - Prints human-readable summary with violation counts
+
+3. **test_api_classifier.py** - Comprehensive test suite with 10 tests covering:
+   - Correct categorization for various change types
+   - Detection of misclassified changes
+   - Governance rule enforcement
+   - Handling of incomplete data
+
+4. **README.md** - Documentation explaining usage, categories, rules, and report format
+
+5. **requirements.txt** - Dependencies (pytest for testing)
+
+### Key Features Implemented
+
+- **Structured Classification**: Operates purely on `before`/`after` diffs without natural language processing
+- **Governance Rules**: Enforces policies like breaking changes needing deprecation, auth changes being high-risk, etc.
+- **Risk Assessment**: Normalizes risk levels and flags inconsistencies with team-reported values
+- **Misclassification Detection**: Identifies when team labels don't match automated classification
+- **Extensible Design**: Uses enums and modular functions for easy rule additions
+- **Robust Testing**: Covers edge cases and incomplete data scenarios
+
+### Sample Output
+
+When run on the provided api_changes.json, the toolkit correctly classified:
+- 5 BREAKING changes (endpoint removals, auth tightening, schema breaking changes)
+- 1 FEATURE (new endpoint)
+- 1 IMPROVEMENT (enhanced error responses)
+- 1 DEPRECATION (endpoint marked deprecated)
+- 2 INTERNAL (no visible API changes)
+
+It flagged 8 governance violations including misclassifications, risk inconsistencies, and policy breaches.
+
+The implementation is production-ready, well-tested, and designed for continuous integration with evolving API change data.
+
+Made changes.
