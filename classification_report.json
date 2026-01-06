@@ -1,0 +1,371 @@
+{
+  "summary": {
+    "total_changes": 10,
+    "by_category": {
+      "BREAKING": 4,
+      "FEATURE": 2,
+      "IMPROVEMENT": 2,
+      "DEPRECATION": 1,
+      "INTERNAL": 1
+    },
+    "by_risk_level": {
+      "high": 5,
+      "medium": 3,
+      "low": 2
+    },
+    "governance_issues": [
+      {
+        "change_id": "CHG-001",
+        "rule_code": "BREAKING_WITHOUT_MIGRATION",
+        "severity": "error",
+        "message": "BREAKING change lacks explicit deprecation/migration period marker"
+      },
+      {
+        "change_id": "CHG-001",
+        "rule_code": "REMOVAL_MISCLASSIFIED",
+        "severity": "error",
+        "message": "Team labeled removal as 'improvement' but removals must be classified as BREAKING"
+      },
+      {
+        "change_id": "CHG-001",
+        "rule_code": "MISCLASSIFIED_IMPROVEMENT_BREAKING",
+        "severity": "error",
+        "message": "Team classified as 'improvement' but inferred as BREAKING change"
+      },
+      {
+        "change_id": "CHG-001",
+        "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+        "severity": "warning",
+        "message": "High-risk BREAKING change reported as 'low' risk"
+      },
+      {
+        "change_id": "CHG-001",
+        "rule_code": "BREAKING_LOW_RISK",
+        "severity": "error",
+        "message": "BREAKING change cannot be low risk"
+      },
+      {
+        "change_id": "CHG-003",
+        "rule_code": "BREAKING_WITHOUT_MIGRATION",
+        "severity": "error",
+        "message": "BREAKING change lacks explicit deprecation/migration period marker"
+      },
+      {
+        "change_id": "CHG-003",
+        "rule_code": "MISCLASSIFIED_FEATURE_BREAKING",
+        "severity": "error",
+        "message": "Team classified as 'feature' but inferred as BREAKING change"
+      },
+      {
+        "change_id": "CHG-004",
+        "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+        "severity": "warning",
+        "message": "High-risk IMPROVEMENT change reported as 'low' risk"
+      },
+      {
+        "change_id": "CHG-006",
+        "rule_code": "BREAKING_WITHOUT_MIGRATION",
+        "severity": "error",
+        "message": "BREAKING change lacks explicit deprecation/migration period marker"
+      },
+      {
+        "change_id": "CHG-006",
+        "rule_code": "REMOVAL_MISCLASSIFIED",
+        "severity": "error",
+        "message": "Team labeled removal as 'internal' but removals must be classified as BREAKING"
+      },
+      {
+        "change_id": "CHG-006",
+        "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+        "severity": "warning",
+        "message": "High-risk BREAKING change reported as 'low' risk"
+      },
+      {
+        "change_id": "CHG-006",
+        "rule_code": "BREAKING_LOW_RISK",
+        "severity": "error",
+        "message": "BREAKING change cannot be low risk"
+      },
+      {
+        "change_id": "CHG-007",
+        "rule_code": "BREAKING_WITHOUT_MIGRATION",
+        "severity": "error",
+        "message": "BREAKING change lacks explicit deprecation/migration period marker"
+      },
+      {
+        "change_id": "CHG-007",
+        "rule_code": "MISCLASSIFIED_IMPROVEMENT_BREAKING",
+        "severity": "error",
+        "message": "Team classified as 'improvement' but inferred as BREAKING change"
+      },
+      {
+        "change_id": "CHG-007",
+        "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+        "severity": "warning",
+        "message": "High-risk BREAKING change reported as 'low' risk"
+      },
+      {
+        "change_id": "CHG-007",
+        "rule_code": "BREAKING_LOW_RISK",
+        "severity": "error",
+        "message": "BREAKING change cannot be low risk"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "id": "CHG-001",
+      "summary": "Remove deprecated field `phone_number` from user profile response",
+      "canonical_category": "BREAKING",
+      "canonical_risk_level": "high",
+      "team_label": "improvement",
+      "team_risk_level": "low",
+      "governance_issues": [
+        {
+          "rule_code": "BREAKING_WITHOUT_MIGRATION",
+          "severity": "error",
+          "message": "BREAKING change lacks explicit deprecation/migration period marker"
+        },
+        {
+          "rule_code": "REMOVAL_MISCLASSIFIED",
+          "severity": "error",
+          "message": "Team labeled removal as 'improvement' but removals must be classified as BREAKING"
+        },
+        {
+          "rule_code": "MISCLASSIFIED_IMPROVEMENT_BREAKING",
+          "severity": "error",
+          "message": "Team classified as 'improvement' but inferred as BREAKING change"
+        },
+        {
+          "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+          "severity": "warning",
+          "message": "High-risk BREAKING change reported as 'low' risk"
+        },
+        {
+          "rule_code": "BREAKING_LOW_RISK",
+          "severity": "error",
+          "message": "BREAKING change cannot be low risk"
+        }
+      ],
+      "reasoning": {
+        "analysis": [
+          "Fields removed from response (breaking)"
+        ],
+        "tags": [
+          "response-schema",
+          "user"
+        ]
+      }
+    },
+    {
+      "id": "CHG-002",
+      "summary": "Add optional filter parameter `status` to list orders endpoint",
+      "canonical_category": "FEATURE",
+      "canonical_risk_level": "medium",
+      "team_label": "feature",
+      "team_risk_level": "low",
+      "governance_issues": [],
+      "reasoning": {
+        "analysis": [
+          "New optional fields or query parameters added"
+        ],
+        "tags": [
+          "orders",
+          "query"
+        ]
+      }
+    },
+    {
+      "id": "CHG-003",
+      "summary": "Tighten authentication from optional API key to required OAuth token on payments API",
+      "canonical_category": "BREAKING",
+      "canonical_risk_level": "high",
+      "team_label": "feature",
+      "team_risk_level": "medium",
+      "governance_issues": [
+        {
+          "rule_code": "BREAKING_WITHOUT_MIGRATION",
+          "severity": "error",
+          "message": "BREAKING change lacks explicit deprecation/migration period marker"
+        },
+        {
+          "rule_code": "MISCLASSIFIED_FEATURE_BREAKING",
+          "severity": "error",
+          "message": "Team classified as 'feature' but inferred as BREAKING change"
+        }
+      ],
+      "reasoning": {
+        "analysis": [
+          "Authentication requirements tightened (breaking)",
+          "Security-related change (high risk)"
+        ],
+        "tags": [
+          "payments",
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "CHG-004",
+      "summary": "Add `request_id` field to error responses for better traceability",
+      "canonical_category": "IMPROVEMENT",
+      "canonical_risk_level": "high",
+      "team_label": "improvement",
+      "team_risk_level": "low",
+      "governance_issues": [
+        {
+          "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+          "severity": "warning",
+          "message": "High-risk IMPROVEMENT change reported as 'low' risk"
+        }
+      ],
+      "reasoning": {
+        "analysis": [
+          "Error response structure change"
+        ],
+        "tags": [
+          "error-schema",
+          "observability"
+        ]
+      }
+    },
+    {
+      "id": "CHG-005",
+      "summary": "Deprecate v1 metrics endpoint in favor of v2",
+      "canonical_category": "DEPRECATION",
+      "canonical_risk_level": "medium",
+      "team_label": "deprecation",
+      "team_risk_level": "medium",
+      "governance_issues": [],
+      "reasoning": {
+        "analysis": [],
+        "tags": [
+          "metrics"
+        ]
+      }
+    },
+    {
+      "id": "CHG-006",
+      "summary": "Remove legacy export endpoint no longer used by any known clients",
+      "canonical_category": "BREAKING",
+      "canonical_risk_level": "high",
+      "team_label": "internal",
+      "team_risk_level": "low",
+      "governance_issues": [
+        {
+          "rule_code": "BREAKING_WITHOUT_MIGRATION",
+          "severity": "error",
+          "message": "BREAKING change lacks explicit deprecation/migration period marker"
+        },
+        {
+          "rule_code": "REMOVAL_MISCLASSIFIED",
+          "severity": "error",
+          "message": "Team labeled removal as 'internal' but removals must be classified as BREAKING"
+        },
+        {
+          "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+          "severity": "warning",
+          "message": "High-risk BREAKING change reported as 'low' risk"
+        },
+        {
+          "rule_code": "BREAKING_LOW_RISK",
+          "severity": "error",
+          "message": "BREAKING change cannot be low risk"
+        }
+      ],
+      "reasoning": {
+        "analysis": [
+          "Endpoint removed (breaking)"
+        ],
+        "tags": [
+          "exports"
+        ]
+      }
+    },
+    {
+      "id": "CHG-007",
+      "summary": "Change `total` field type from integer to string in billing summary",
+      "canonical_category": "BREAKING",
+      "canonical_risk_level": "high",
+      "team_label": "improvement",
+      "team_risk_level": "low",
+      "governance_issues": [
+        {
+          "rule_code": "BREAKING_WITHOUT_MIGRATION",
+          "severity": "error",
+          "message": "BREAKING change lacks explicit deprecation/migration period marker"
+        },
+        {
+          "rule_code": "MISCLASSIFIED_IMPROVEMENT_BREAKING",
+          "severity": "error",
+          "message": "Team classified as 'improvement' but inferred as BREAKING change"
+        },
+        {
+          "rule_code": "RISK_LEVEL_MISMATCH_HIGH",
+          "severity": "warning",
+          "message": "High-risk BREAKING change reported as 'low' risk"
+        },
+        {
+          "rule_code": "BREAKING_LOW_RISK",
+          "severity": "error",
+          "message": "BREAKING change cannot be low risk"
+        }
+      ],
+      "reasoning": {
+        "analysis": [
+          "Types narrowed or enums restricted (breaking)"
+        ],
+        "tags": [
+          "billing",
+          "response-schema"
+        ]
+      }
+    },
+    {
+      "id": "CHG-008",
+      "summary": "Add new success status code 202 for async job creation",
+      "canonical_category": "IMPROVEMENT",
+      "canonical_risk_level": "low",
+      "team_label": "breaking",
+      "team_risk_level": "high",
+      "governance_issues": [],
+      "reasoning": {
+        "analysis": [],
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    {
+      "id": "CHG-009",
+      "summary": "Internal logging-only change for audit trail enrichment",
+      "canonical_category": "INTERNAL",
+      "canonical_risk_level": "low",
+      "team_label": "internal",
+      "team_risk_level": "low",
+      "governance_issues": [],
+      "reasoning": {
+        "analysis": [],
+        "tags": [
+          "logging",
+          "audit"
+        ]
+      }
+    },
+    {
+      "id": "CHG-010",
+      "summary": "Partially specified change to test robustness against incomplete data",
+      "canonical_category": "FEATURE",
+      "canonical_risk_level": "medium",
+      "team_label": "feature",
+      "team_risk_level": "medium",
+      "governance_issues": [],
+      "reasoning": {
+        "analysis": [
+          "New endpoint added"
+        ],
+        "tags": []
+      }
+    }
+  ]
+}
