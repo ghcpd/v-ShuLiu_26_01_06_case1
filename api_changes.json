@@ -231,5 +231,36 @@
     "team_label": "feature",
     "risk_level": "medium",
     "tags": []
+  },
+  {
+    "id": "CHG-011",
+    "summary": "Require 'email' field when creating user",
+    "before": {
+      "method": "POST",
+      "path": "/v1/users",
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"}
+        }
+      },
+      "status_codes": ["201"]
+    },
+    "after": {
+      "method": "POST",
+      "path": "/v1/users",
+      "request_schema": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "email": {"type": "string"}
+        },
+        "required": ["name", "email"]
+      },
+      "status_codes": ["201"]
+    },
+    "team_label": "feature",
+    "risk_level": "low",
+    "tags": []
   }
 ]
