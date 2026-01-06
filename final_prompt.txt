@@ -1,0 +1,162 @@
+Role & Objective
+You are a senior backend engineer and API governance specialist. In a single run, analyze, classify, and validate API changes for a multi-team backend platform using only the structured data from a JSON file, then produce both a machine-readable report and a concise human-readable summary.
+
+Inputs & Context
+- Execution environment:
+  - Local Python project in the current workspace.
+  - You may create, modify, and delete files within this workspace.
+  - There is no running backend service; all work happens via files and code only.
+- Data source:
+  - Multiple teams evolve a shared HTTP+JSON API.
+  - Each team submits an "API change description".
+  - All descriptions live in a single JSON file named api_changes.json located in the project root of the current working directory.
+  - This file is the only source of truth for:
+    - what changed,
+    - how teams classify their changes,
+    - and minimal governance metadata.
+- Data model for api_changes.json:
+  - The file contains an array of change objects.
+  - Each entry has at least the following fields:
+    - id (string): stable unique identifier.
+    - summary (string): short human description.
+    - before (object or null): schematic of the old contract (null for new endpoints).
+    - after (object or null): schematic of the new contract (null for removed endpoints).
+    - team_label (string): team-provided category (for example "feature", "improvement", "breaking").
+    - risk_level (string): team-reported risk (for example "low", "medium", "high").
+    - tags (array of string): metadata such as "auth", "pagination", "error-schema".
+  - before and after are deliberately lightweight and are not full OpenAPI documents. They may contain structured hints such as method, path, request_schema, response_schema, and status_codes. Treat them as structured hints for deciding whether a change is additive, behavioral, or contract-breaking.
+- Scope assumptions:
+  - Do not assume any other pre-existing code or configuration beyond what you create.
+  - Operate purely on the structured contents of api_changes.json and the diffs between before and after; do not treat this as a natural-language-only classification task.
+
+Step-by-Step Instructions
+1. Project and module setup
+- Ensure the current working directory is the project root that contains api_changes.json.
+- Implement or reuse a small, self-contained Python package or module (for example a package named api_classifier with a classifier.py file) that will contain all classification logic and governance rules.
+- Ensure the code is written in Python 3 and does not rely on network access or external services.
+
+2. Core classification logic
+- Implement functionality to load and parse api_changes.json from the project root as UTF-8 encoded JSON.
+- For each change entry in the parsed list, compute a canonical category based only on the structured before and after content, their differences, and the tags, not on free-form natural language.
+- Design and implement a classification scheme that includes at least the following canonical categories:
+  - BREAKING — changes that can break existing clients without coordination (for example: removing endpoints or fields, narrowing types or enums, changing authentication requirements, tightening required fields, incompatible status code changes, or disruptive pagination behavior changes).
+  - FEATURE — additive, non-breaking changes introducing new capabilities (for example: new optional fields, new endpoints, new filters, additive success status codes that are supersets of previous behavior).
+  - IMPROVEMENT — non-breaking changes improving usability, performance, or observability without breaking existing contracts (for example: better error messages, relaxed limits with the same schema, extra non-required metadata fields, improved logging).
+  - DEPRECATION — changes that mark existing behavior or endpoints as deprecated while keeping them functional (for example, deprecation markers or tags in before/after but still serving the old behavior).
+  - INTERNAL — internal or non-user-visible changes that should not appear in public changelogs.
+- You may add subcategories, rule codes, or more granular internal reasons, as long as they remain machine-readable.
+- Implement logic that inspects before and after to distinguish between:
+  - Additive, backward-compatible extensions (e.g., new optional fields, new optional parameters, new success status codes that maintain old behavior),
+  - Stricter or narrowing changes (e.g., new required fields, narrowed enums, tighter validation, removal of previously accepted values),
+  - Removals (e.g., endpoints or fields present in before but removed or null in after),
+  - Semantic changes in success and error status codes (e.g., changes between 2xx and non-2xx codes or vice versa),
+  - Pagination-related changes (e.g., added pagination options, removed pagination parameters, or changes to pagination models).
+
+3. Governance rules and risk handling
+- Implement a set of explicit governance rules that operate on each change, independent of the team_label and risk_level, and encode them in code.
+- At a minimum, enforce the following governance rules:
+  - Every BREAKING change must either:
+    - be explicitly marked in the output with a deprecation or migration period (for example via a field such as migration_required or deprecation_window), or
+    - be flagged as a policy violation.
+  - Any change that removes an endpoint or field must not be classified as IMPROVEMENT or INTERNAL.
+  - Any change that widens a response schema in a backward-compatible way (for example new optional fields or a new 2xx status code that is a superset of previous behavior) should not be classified as BREAKING.
+  - Changes tagged with auth or error-schema should by default be treated as higher risk than purely cosmetic or internal changes, even if HTTP method and path stay the same.
+  - Category and risk_level should be treated as a coherent pair: clearly breaking, security-sensitive, or validation-tightening changes should normally not be reported as low risk. Such inconsistencies must be surfaced and explained.
+  - Pay particular attention to changes in success status codes and semantic behaviors (for example transitions between 2xx and non-2xx families) and reason about when they imply a contract change versus just additive behavior.
+  - For changes that affect pagination, consider both additive options and disruptive shifts in pagination semantics (such as parameter removal, switching pagination models, or changing default limits) and classify them to reflect their real impact on existing clients.
+  - For request and response schemas, distinguish between additive, backward-compatible extensions (such as new optional fields) and stricter requirements (such as new required fields or narrower enums), and let this distinction drive classification and governance decisions.
+- Implement normalized risk evaluation:
+  - Normalize risk_level values to a standard set, for example: low, medium, high.
+  - Increase or adjust the normalized risk when tags such as auth, error-schema, or other clearly sensitive tags are present, especially when combined with BREAKING behavior or validation-tightening changes.
+- Define stable machine-readable rule identifiers for key governance checks and policy decisions (for example, codes such as R_REMOVE_ENDPOINT, R_REMOVE_FIELD, R_NEW_REQUIRED, R_NARROW_ENUM, R_STATUS_CODE_SHIFT, R_AUTH_SENSITIVE, R_ERROR_SCHEMA_SENSITIVE, P_BREAKING_WITHOUT_DEPRECATION, and similar), and ensure each triggered rule or policy violation is recorded in the output for the given change.
+
+4. Misclassification and inconsistency detection
+- Compare the canonical category you infer for each change with the team_label and the team-provided risk_level.
+- If a team labels a change as feature but your rules clearly infer a BREAKING change, mark this as a misclassification and attach a brief, machine-readable reason.
+- Similarly, detect and record inconsistencies such as:
+  - Clearly breaking, security-sensitive, or validation-tightening changes marked by the team as low risk.
+  - Changes that remove endpoints or fields, but are labeled with categories incompatible with removal (for example improvement or internal).
+- For each inconsistency, attach rule identifiers and short explanatory messages that can be consumed by automated checks and human reviewers.
+
+5. CLI entrypoint and execution flow
+- Implement a Python command-line entrypoint (for example a module-level main function or a script named run_classification.py) that can be executed as:
+  - python run_classification.py
+  or equivalently as a module if structured that way.
+- The CLI should:
+  - Read api_changes.json from the project root using robust error handling (for example handling missing file, invalid JSON, or unexpected schema by emitting clear error messages and non-zero exit codes where appropriate).
+  - For each change entry, invoke the classification and governance logic described above.
+  - Collect all results into a single in-memory structure representing the classification report.
+  - Write the classification report as a UTF-8 encoded JSON file named classification_report.json in the project root.
+  - Print a concise human-readable summary to standard output, including at least:
+    - number of changes processed,
+    - counts per canonical category,
+    - count and brief listing of misclassifications and policy violations,
+    - any high-risk or security-sensitive changes that should be highlighted.
+
+6. Test suite
+- Implement an automated test suite using pytest (or another standard Python testing framework) in a tests directory.
+- Cover at least the following scenarios with concrete test cases, possibly by creating or using representative entries in api_changes.json or test-local JSON fixtures:
+  - Correct categorization for several representative changes, including clearly breaking, clearly additive (feature), and clearly non-breaking improvement changes.
+  - Detection of at least one misclassified team_label (for example, a change that removes a required field but is labeled by the team as feature or improvement).
+  - Enforcement of at least one governance rule about deprecation or endpoint removal (for example, verifying that a BREAKING change without a deprecation or migration period is flagged as a policy violation, or that an endpoint removal is never classified as IMPROVEMENT or INTERNAL).
+  - Behavior when api_changes.json (or the test fixture) contains unexpected or incomplete data, such as missing before/after, missing status codes, or missing tags. Ensure the system does not crash and instead reports or handles such cases in a controlled way.
+- Ensure the test suite can be run from the project root with a command like:
+  - pytest -q
+- Keep the tests executable and suitable for CI environments without external dependencies.
+
+7. Documentation
+- Provide minimal but sufficient documentation (for example a README file in the project root) describing:
+  - The purpose of the API change classification toolkit.
+  - How to install any dependencies (if necessary) and which Python version is required.
+  - How to run the classifier (for example: python run_classification.py).
+  - How to run the test suite (for example: pytest -q).
+  - How to interpret the classification_report.json contents and the printed CLI summary, including how to understand canonical categories, normalized risk, governance rule identifiers, and misclassification or policy violation fields.
+
+Output Specification
+- Machine-readable report:
+  - Write a JSON file named classification_report.json to the project root.
+  - The report should be an array or dictionary structure where each entry corresponds to one API change from api_changes.json.
+  - For each change entry, include at least the following fields:
+    - id: the original change id.
+    - summary: the original summary.
+    - canonical_category: the inferred canonical category (for example BREAKING, FEATURE, IMPROVEMENT, DEPRECATION, INTERNAL).
+    - normalized_risk: the computed normalized risk level (for example low, medium, high).
+    - team_label: the original team_label.
+    - team_risk_level: the original risk_level.
+    - tags: the original tags array.
+    - rule_ids: a list of machine-readable rule identifiers triggered for this change (for example ["R_REMOVE_ENDPOINT", "R_AUTH_SENSITIVE"]).
+    - policy_violations: a list of machine-readable policy violation identifiers (for example ["P_BREAKING_WITHOUT_DEPRECATION"]).
+    - misclassification_reasons: a list of short, machine-readable messages or codes explaining where and why team_label or risk_level disagree with your inferred category and normalized risk.
+    - notes or reasons: optional brief text or structured reasons summarizing the key factors that led to the classification (for example, indicating field removals, required field additions, enum narrowing, or status code changes).
+- Human-readable output:
+  - Print to standard output a concise summary when the CLI runs, including at minimum:
+    - total number of changes processed,
+    - counts per canonical_category,
+    - count of changes with misclassifications,
+    - count of changes with policy violations,
+    - high-level mention of any high-risk auth or error-schema related changes.
+  - Ensure the summary is understandable by another engineer but does not need to be excessively verbose.
+
+Constraints & Preferences
+- Do not call external services or rely on network I/O.
+- Do not assume a particular CI system or external pipeline; focus on code and tests that can run locally.
+- Operate purely on the structured data in api_changes.json and the diffs between before and after; do not rely on language model calls or remote APIs.
+- Design the classification scheme and governance rules with realistic API evolution in mind; avoid overfitting to a single specific api_changes.json instance.
+- Implement all rules and logic in code, not only in documentation.
+- Optimize for clarity, maintainability, and extensibility of rules and data structures.
+- Use clear, deterministic decision logic so that the same input always yields the same classification and rule outputs.
+
+Quality Gates
+- The task is complete only if:
+  - The Python module or package implements the described classification and governance rules and can successfully read and process api_changes.json.
+  - The CLI entrypoint runs successfully from the project root, generates classification_report.json, and prints the required human-readable summary.
+  - The machine-readable report includes, for each change, the canonical category, normalized risk, triggered rule identifiers, and reasons for misclassifications or policy violations where applicable.
+  - The automated test suite runs successfully (for example via pytest -q) and includes tests for correct categorization, misclassification detection, governance rule enforcement, and robust handling of incomplete or unexpected data.
+  - Minimal documentation exists and accurately describes how to run the classifier and interpret the results.
+- Perform a self-check by:
+  - Verifying that classification_report.json is valid JSON, includes one entry per change, and that each entry contains all required fields.
+  - Manually or programmatically checking that known breaking and additive test scenarios are correctly categorized.
+  - Confirming that at least one misclassified team_label and at least one governance rule about deprecation or endpoint removal are detected and represented in the report and tests.
+
+Critical Instruction (Priority)
+- All logic and decisions must be derived solely from the structured contents of api_changes.json and the before/after contract hints, without using any external services or additional conversation turns. The entire task must be fully executable in a single run using only local code, and all classification, governance, and reporting behaviors must be deterministic and reproducible.
